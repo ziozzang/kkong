@@ -1,7 +1,7 @@
 local version = setmetatable({
   major = 3,
   minor = 10,
-  patch = 1,
+  patch = 2,
   --suffix = "-alpha.13"
 }, {
   -- our Makefile during certain releases adjusts this line. Any changes to
@@ -24,6 +24,6 @@ return {
   -- third-party dependencies' required version, as they would be specified
   -- to lua-version's `set()` in the form {from, to}
   _DEPENDENCIES = {
-    nginx = { "1.31.9.3" },
+    nginx = { "1.31.10.3" },
   }
 }
