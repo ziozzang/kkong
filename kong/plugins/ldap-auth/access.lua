@@ -69,13 +69,17 @@ local function ldap_authenticate(given_username, given_password, conf)
 
   sock:settimeout(conf.timeout)
 
+  -- keep TLS connections in separate pools by TLS mode and verification setting
+  -- to avoid reusing unverified or plaintext connections for verified TLS requests
   local opts
-
-  -- keep TLS connections in a separate pool to avoid reusing non-secure
-  -- connections and vice-versa, because STARTTLS use the same port
-  if conf.start_tls then
+  if conf.start_tls or conf.ldaps then
     opts = {
-      pool = conf.ldap_host .. ":" .. conf.ldap_port .. ":starttls"
+      pool = fmt("%s:%u:%s:%s:%s",
+                 lower(conf.ldap_host),
+                 conf.ldap_port,
+                 conf.start_tls and "starttls" or "nostarttls",
+                 conf.ldaps and "ldaps" or "noldaps",
+                 conf.verify_ldap_host and "verify" or "noverify")
     }
   end
 
@@ -124,9 +128,12 @@ end
 
 
 local function cache_key(conf, username, password)
-  local hash, err = sha256_hex(fmt("%s:%u:%s:%s:%u:%s:%s",
+  local hash, err = sha256_hex(fmt("%s:%u:%s:%s:%s:%s:%s:%u:%s:%s",
                                    lower(conf.ldap_host),
                                    conf.ldap_port,
+                                   tostring(conf.ldaps or false),
+                                   tostring(conf.start_tls or false),
+                                   tostring(conf.verify_ldap_host or false),
                                    conf.base_dn,
                                    conf.attribute,
                                    conf.cache_ttl,

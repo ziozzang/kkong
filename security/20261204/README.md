@@ -1,5 +1,17 @@
 # kkong 3.10.2 보안 갱신 (2026-12-04): OpenSSL 3.5.10 + nginx 1.31.10 + Trivy HIGH/CRITICAL 0건
 
+## 보정판 b (`kkong:3.10.2-sec20261204b`) — 권장판
+
+암호화·TLS·DNS 관련 추가 보안 패치를 모두 반영한 보정판입니다.
+
+- **`CVE-2026-128967` (`ldap-auth` TLS 인증서 검증 우회)**: `kong/plugins/ldap-auth/access.lua`의 자격 증명 캐시 키와 TCP 커넥션 풀에 `ldaps`, `start_tls`, `verify_ldap_host` 설정을 포함해 TLS 검증 여부별 캐시·풀 격리를 보장합니다.
+- **JWT·HMAC 타이밍 사이드채널 완화**: `kong/plugins/jwt/jwt_parser.lua`(`HS256`/`HS384`/`HS512`)와 `kong/plugins/hmac-auth/access.lua`의 서명 비교를 일반 문자열 `==`에서 상수 시간 비교(`constant_time_equal`)로 바꿨습니다.
+- **`CVE-2026-116013` (`lua-resty-dns` 0.23 → 0.24)**: 잘린 DNS 응답으로 인한 서비스 거부 수정이 포함된 OpenResty 1.31.9.1의 `lua-resty-dns-0.24`를 번들에 반영했습니다.
+- **검증**: Trivy HIGH/CRITICAL 0건, 패치 단위 검증(DNS 0.24 truncated 검사, JWT HS256/384/512 상수 시간 검증, `ldap-auth`/`hmac-auth` 로드) 및 전체 회귀 시험 통과.
+- **기술 메모 (b판)**: 이미지 ID `sha256:7b7967e29fd397aa65ed9c0943d51cfbb5b480344986296ef469a0d262f54e55`, 보관 파일 `kkong-3.10.2-sec20261204b.tgz` SHA-256 `050f6ea071278c0141feafc960d7696eb98d925d71925d1d061645d77810752d`, 소스 묶음 SHA-256 `f61ebc7345718e8d3a8948000ea1888106cd6d801e577af614241112df3b8f00`.
+
+---
+
 2026년 12월 1일 공개된 OpenSSL 3.5.10과 nginx 1.31.10, Expat 2.11.0, OpenResty 1.31.9.1 모듈을 반영해 다시 빌드했습니다. 또한 기존 이미지에서 취약점으로 보고되던 Debian `perl-base` 패키지를 제거하고, `Pod::*`와 `Archive::Tar` 모듈을 뺀 최소 Perl 5.42.3으로 교체해 **Trivy HIGH/CRITICAL 취약점 0건**을 달성했습니다. 버전은 3.10.1에서 **3.10.2**로 올렸습니다.
 
 ## 바뀐 것

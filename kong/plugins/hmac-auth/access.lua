@@ -166,10 +166,31 @@ local function create_hash(request_uri, hmac_params)
 end
 
 
+local bit = require "bit"
+local bxor = bit.bxor
+local bor = bit.bor
+local byte = string.byte
+
+local function constant_time_equal(a, b)
+  if type(a) ~= "string" or type(b) ~= "string" then
+    return false
+  end
+  local len = #a
+  if len ~= #b then
+    return false
+  end
+  local diff = 0
+  for i = 1, len do
+    diff = bor(diff, bxor(byte(a, i), byte(b, i)))
+  end
+  return diff == 0
+end
+
+
 local function validate_signature(hmac_params)
   local signature_1 = create_hash(kong_request.get_path_with_query(), hmac_params)
   local signature_2 = decode_base64(hmac_params.signature)
-  return signature_1 == signature_2
+  return constant_time_equal(signature_1, signature_2)
 end
 
 

@@ -107,11 +107,32 @@ local alg_sign = {
 }
 
 
+local bit = require "bit"
+local bxor = bit.bxor
+local bor = bit.bor
+local byte = string.byte
+
+local function constant_time_equal(a, b)
+  if type(a) ~= "string" or type(b) ~= "string" then
+    return false
+  end
+  local len = #a
+  if len ~= #b then
+    return false
+  end
+  local diff = 0
+  for i = 1, len do
+    diff = bor(diff, bxor(byte(a, i), byte(b, i)))
+  end
+  return diff == 0
+end
+
+
 --- Supported algorithms for verifying tokens.
 local alg_verify = {
-  HS256 = function(data, signature, key) return signature == alg_sign.HS256(data, key) end,
-  HS384 = function(data, signature, key) return signature == alg_sign.HS384(data, key) end,
-  HS512 = function(data, signature, key) return signature == alg_sign.HS512(data, key) end,
+  HS256 = function(data, signature, key) return constant_time_equal(signature, alg_sign.HS256(data, key)) end,
+  HS384 = function(data, signature, key) return constant_time_equal(signature, alg_sign.HS384(data, key)) end,
+  HS512 = function(data, signature, key) return constant_time_equal(signature, alg_sign.HS512(data, key)) end,
   RS256 = function(data, signature, key)
     local pkey, _ = openssl_pkey.new(key)
     assert(pkey, "Consumer Public Key is Invalid")

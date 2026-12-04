@@ -28,6 +28,7 @@ MODULES = {
     'ngx_lua-0.10.32rc7': 'ngx_lua-0.10.32rc8',
     'ngx_stream_lua-0.0.20rc3': 'ngx_stream_lua-0.0.20rc4',
     'lua-resty-core-0.1.35rc2': 'lua-resty-core-0.1.35rc3',
+    'lua-resty-dns-0.23': 'lua-resty-dns-0.24',
 }
 
 
